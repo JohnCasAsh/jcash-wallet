@@ -4,4 +4,4 @@
 - Initial local repository snapshot and project setup commit.
 
 ## 2026-03-20
-- Deployed static website to Azure and published repository to GitHub.
+- Deployed static website to Azure and published repository to GitHub.- LandingPage UI and onboarding call-to-action flow finalized.
