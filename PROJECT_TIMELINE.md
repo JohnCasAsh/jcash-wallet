@@ -9,3 +9,4 @@
 - Dashboard cards, balances, and quick actions milestone recorded.
 - AddMoneyPage transfer options and amount entry workflow captured.
 - PaymentMethodsPage card and wallet connection state milestones noted.
+- ProfilePage account details and preference section progress noted.
