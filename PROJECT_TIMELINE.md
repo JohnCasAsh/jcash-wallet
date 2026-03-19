@@ -6,3 +6,4 @@
 ## 2026-03-20
 - Deployed static website to Azure and published repository to GitHub.- LandingPage UI and onboarding call-to-action flow finalized.
 - SignInPage validation and account access screen flow documented.
+- Dashboard cards, balances, and quick actions milestone recorded.
