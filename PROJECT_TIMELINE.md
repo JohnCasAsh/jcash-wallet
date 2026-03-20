@@ -12,3 +12,4 @@
 - ProfilePage account details and preference section progress noted.
 - TransactionHistoryPage filtering and list rendering milestone documented.
 - DownloadPage app distribution links and device handoff section captured.
+- Azure static website deployment milestone and endpoint publication recorded.
