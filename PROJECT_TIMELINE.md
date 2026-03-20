@@ -13,3 +13,4 @@
 - TransactionHistoryPage filtering and list rendering milestone documented.
 - DownloadPage app distribution links and device handoff section captured.
 - Azure static website deployment milestone and endpoint publication recorded.
+- GitHub repository initialization and remote push milestone recorded.
