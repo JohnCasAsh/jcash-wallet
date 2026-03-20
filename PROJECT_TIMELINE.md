@@ -10,3 +10,4 @@
 - AddMoneyPage transfer options and amount entry workflow captured.
 - PaymentMethodsPage card and wallet connection state milestones noted.
 - ProfilePage account details and preference section progress noted.
+- TransactionHistoryPage filtering and list rendering milestone documented.
