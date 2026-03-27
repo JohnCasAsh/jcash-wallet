@@ -49,7 +49,8 @@
         '@': path.resolve(__dirname, './src'),
       },
     },
-    build: {
+    base: '/app/',
+  build: {
       target: 'esnext',
       outDir: 'build',
     },

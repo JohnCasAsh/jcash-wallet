@@ -4,7 +4,15 @@
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Redesign Fintech Payment UI</title>
+      <title>JCASH</title>
+      <script>
+        // Remove stale service workers from previous app stacks (e.g., Flutter PWA).
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then((registrations) => {
+            registrations.forEach((registration) => registration.unregister());
+          });
+        }
+      </script>
     </head>
 
     <body>
