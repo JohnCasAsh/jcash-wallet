@@ -1,0 +1,64 @@
+{
+  "functions": {
+    "source": "functions"
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "functions/**",
+      "old.index/**",
+      "GitHubDesktopSetup-x64.exe",
+      ".claude/**",
+      "CLAUDE.md",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/binance-portfolio",
+        "function": "binancePortfolio"
+      },
+      {
+        "source": "/api/send-password-reset",
+        "function": "sendPasswordReset"
+      },
+      {
+        "source": "/api/send-verification-otp",
+        "function": "sendVerificationOTP"
+      },
+      {
+        "source": "/api/verify-email-otp",
+        "function": "verifyEmailOTP"
+      },
+      {
+        "source": "/api/migrate-email-verified",
+        "function": "migrateEmailVerified"
+      },
+      {
+        "source": "/api/stripe-checkout",
+        "function": "createCheckoutSession"
+      },
+      {
+        "source": "/api/stripe-webhook",
+        "function": "stripeWebhook"
+      },
+      {
+        "source": "/api/buy-with-credits",
+        "function": "buyWithCredits"
+      }
+    ]
+  }
+}

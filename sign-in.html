@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JCASH — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100vh; }
+    body { font-family: "Inter", sans-serif; background: #0a0a0a; color: #fff; display: flex; align-items: center; justify-content: center; overflow-x: hidden; overflow-y: auto; padding: 40px 16px; visibility: hidden; }
+    #dot-grid-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .blob-top { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 50vw; height: 35vh; border-radius: 0 0 50% 50%; background: rgba(249,115,22,0.06); filter: blur(100px); z-index: 1; pointer-events: none; }
+    .blob-bot { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 40vw; height: 25vh; border-radius: 50% 50% 0 0; background: rgba(249,115,22,0.05); filter: blur(100px); z-index: 1; pointer-events: none; }
+    .page-wrap { position: relative; z-index: 2; width: 100%; max-width: 384px; animation: fadeUp 0.7s ease both; perspective: 1400px; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .tilt-wrap { position: relative; transform-style: preserve-3d; transition: transform 0.15s ease; }
+
+    /* Traveling border */
+    .border-anim { position: absolute; inset: -1px; border-radius: 16px; overflow: hidden; pointer-events: none; z-index: 0; }
+    .bl-t { position:absolute; top:0; left:-45%; height:2px; width:45%; background:linear-gradient(90deg,transparent,#fb923c,transparent); animation:travelT 4s ease-in-out infinite 0s; }
+    .bl-r { position:absolute; top:-45%; right:0; width:2px; height:45%; background:linear-gradient(180deg,transparent,#fb923c,transparent); animation:travelR 4s ease-in-out infinite 0.6s; }
+    .bl-b { position:absolute; bottom:0; right:-45%; height:2px; width:45%; background:linear-gradient(90deg,transparent,#fb923c,transparent); animation:travelB 4s ease-in-out infinite 1.2s; }
+    .bl-l { position:absolute; bottom:-45%; left:0; width:2px; height:45%; background:linear-gradient(180deg,transparent,#fb923c,transparent); animation:travelL 4s ease-in-out infinite 1.8s; }
+    @keyframes travelT { 0%{left:-45%;opacity:1} 62.5%{left:100%;opacity:1} 62.51%{left:100%;opacity:0} 99.99%{left:-45%;opacity:0} 100%{left:-45%;opacity:1} }
+    @keyframes travelR { 0%{top:-45%;opacity:1} 62.5%{top:100%;opacity:1} 62.51%{top:100%;opacity:0} 99.99%{top:-45%;opacity:0} 100%{top:-45%;opacity:1} }
+    @keyframes travelB { 0%{right:-45%;opacity:1} 62.5%{right:100%;opacity:1} 62.51%{right:100%;opacity:0} 99.99%{right:-45%;opacity:0} 100%{right:-45%;opacity:1} }
+    @keyframes travelL { 0%{bottom:-45%;opacity:1} 62.5%{bottom:100%;opacity:1} 62.51%{bottom:100%;opacity:0} 99.99%{bottom:-45%;opacity:0} 100%{bottom:-45%;opacity:1} }
+
+    /* Card */
+    .card { position:relative; z-index:1; background:rgba(0,0,0,0.50); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px); border-radius:16px; border:1px solid rgba(255,255,255,0.07); padding:24px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.6); overflow:hidden; }
+    @media(min-width:640px){.card{padding:28px;}}
+    .card::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:75%; height:1px; background:linear-gradient(90deg,transparent,rgba(249,115,22,0.4),transparent); }
+
+    /* Logo */
+    .logo-section { text-align:center; margin-bottom:24px; }
+    .logo-section img { width:64px; height:64px; object-fit:contain; display:inline-block; animation:popIn 0.7s cubic-bezier(0.34,1.56,0.64,1) both; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.6)} to{opacity:1;transform:scale(1)} }
+    .card-title { font-family:"Orbitron",sans-serif; font-size:1.25rem; font-weight:700; letter-spacing:0.04em; color:#fff; margin-top:10px; }
+    .card-sub { font-size:0.75rem; color:rgba(255,255,255,0.45); margin-top:4px; }
+
+    /* Inputs */
+    .field { position:relative; margin-bottom:12px; }
+    .fi { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:rgba(255,255,255,0.30); pointer-events:none; transition:color 0.2s; }
+    .field input { width:100%; height:40px; border-radius:8px; border:1px solid rgba(255,255,255,0.10); background:rgba(255,255,255,0.05); padding:0 12px 0 38px; font-size:0.875rem; font-family:inherit; color:#fff; outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+    .phone-field { display:flex; align-items:center; gap:0; }
+    .phone-prefix { position:static; height:40px; display:flex; align-items:center; padding:0 10px 0 14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.10); border-right:none; border-radius:8px 0 0 8px; color:rgba(255,255,255,0.85); font-size:0.875rem; font-family:inherit; white-space:nowrap; flex-shrink:0; }
+    .phone-field input { border-radius:0 8px 8px 0; padding:0 12px; flex:1; }
+    .field input::placeholder { color:rgba(255,255,255,0.30); }
+    .field input:focus { border-color:rgba(249,115,22,0.60); box-shadow:0 0 0 3px rgba(249,115,22,0.20); }
+    .eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:0; line-height:0; color:rgba(255,255,255,0.30); transition:color 0.2s; }
+    .eye:hover { color:rgba(255,255,255,0.70); }
+    .mid-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .chk-lbl { display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.75rem; color:rgba(255,255,255,0.50); user-select:none; }
+    .chk-lbl input[type=checkbox] { appearance:none; -webkit-appearance:none; width:16px; height:16px; border-radius:4px; border:1px solid rgba(255,255,255,0.20); background:rgba(255,255,255,0.05); cursor:pointer; flex-shrink:0; position:relative; transition:0.2s; }
+    .chk-lbl input:checked { background:#f97316; border-color:#f97316; }
+    .chk-lbl input:checked::after { content:''; position:absolute; left:4px; top:1px; width:5px; height:9px; border:2px solid #000; border-top:none; border-left:none; transform:rotate(45deg); }
+    .fp-link { font-size:0.75rem; color:rgba(249,115,22,0.80); text-decoration:none; transition:color 0.15s; }
+    .fp-link:hover { color:#fb923c; }
+
+    /* Error */
+    .err { font-size:0.75rem; color:#f87171; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.20); border-radius:8px; padding:8px 12px; text-align:center; display:none; margin-bottom:8px; }
+    .err.on { display:block; }
+
+    /* Submit */
+    .btn-main { width:100%; height:44px; border-radius:12px; background:#f97316; border:none; color:#000; font-weight:700; font-size:0.875rem; font-family:"Orbitron",sans-serif; letter-spacing:0.06em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 10px 15px -3px rgba(249,115,22,0.25); transition:background 0.2s,transform 0.1s; }
+    .btn-main:hover:not(:disabled) { background:#fb923c; }
+    .btn-main:active:not(:disabled) { transform:scale(0.97); }
+    .btn-main:disabled { opacity:0.60; cursor:not-allowed; }
+
+    /* Divider */
+    .divider { display:flex; align-items:center; gap:12px; margin:14px 0; }
+    .dline { flex:1; height:1px; background:rgba(255,255,255,0.08); }
+    .dtxt { font-size:0.75rem; color:rgba(255,255,255,0.30); white-space:nowrap; }
+
+    /* OAuth */
+    .oauth-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .btn-oauth { display:flex; align-items:center; justify-content:center; gap:6px; height:40px; border-radius:12px; border:1px solid rgba(255,255,255,0.10); background:rgba(255,255,255,0.05); color:#fff; font-size:0.75rem; font-weight:600; cursor:pointer; font-family:inherit; transition:background 0.2s; }
+    .btn-oauth:hover { background:rgba(255,255,255,0.10); }
+
+    /* Bottom link */
+    .bot { text-align:center; font-size:0.75rem; color:rgba(255,255,255,0.45); margin-top:16px; }
+    .bot a { color:#fb923c; font-weight:700; text-decoration:none; }
+    .bot a:hover { color:#fdba74; }
+
+    /* Spinner */
+    .spin { width:16px; height:16px; border-radius:50%; border:2px solid rgba(0,0,0,0.40); border-top-color:#000; animation:spn 0.7s linear infinite; }
+    @keyframes spn { to{transform:rotate(360deg)} }
+
+    /* Phone steps */
+    .step { display:none; }
+    .step.on { display:block; }
+    .back-btn { width:100%; background:none; border:none; color:rgba(255,255,255,0.40); font-size:0.75rem; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:10px; padding:4px; transition:color 0.15s; }
+    .back-btn:hover { color:rgba(255,255,255,0.70); }
+    .otp-note { font-size:0.75rem; color:rgba(255,255,255,0.45); text-align:center; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <canvas id="dot-grid-bg" aria-hidden="true"></canvas>
+  <div class="blob-top"></div>
+  <div class="blob-bot"></div>
+  <div id="recaptcha-container"></div>
+
+  <div class="page-wrap">
+    <div class="tilt-wrap" id="tilt">
+      <div class="border-anim">
+        <div class="bl-t"></div><div class="bl-r"></div>
+        <div class="bl-b"></div><div class="bl-l"></div>
+      </div>
+      <div class="card">
+        <div class="logo-section">
+          <img src="JCashw.png" alt="JCASH">
+          <p class="card-title" id="card-title">Welcome Back</p>
+          <p class="card-sub" id="card-sub">Sign in to your JCASH account</p>
+        </div>
+
+        <!-- Email step -->
+        <div class="step on" id="s-email">
+          <div class="field">
+            <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+            <input type="email" id="email" placeholder="Email address" autocomplete="email">
+          </div>
+          <div class="field">
+            <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+            <button class="eye" type="button" onclick="togglePwd()">
+              <svg id="eye-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div class="mid-row">
+            <label class="chk-lbl"><input type="checkbox" id="remember"> Remember me</label>
+            <a href="forgot-password.html" class="fp-link">Forgot password?</a>
+          </div>
+          <div class="err" id="e-email"></div>
+          <button class="btn-main" id="btn-si" onclick="doSignIn()">
+            Sign In &nbsp;<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <div class="divider"><div class="dline"></div><span class="dtxt">or continue with</span><div class="dline"></div></div>
+          <div class="oauth-grid">
+            <button class="btn-oauth" onclick="doOAuth('github')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </button>
+            <button class="btn-oauth" onclick="doOAuth('google')">
+              <svg width="15" height="15" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button class="btn-oauth" onclick="showPhone()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l1.08-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              Phone
+            </button>
+          </div>
+          <p class="bot">Don't have an account? <a href="sign-up.html">Sign up</a></p>
+        </div>
+
+        <!-- Phone: enter number -->
+        <div class="step" id="s-phone">
+          <div class="field phone-field">
+            <span class="phone-prefix">+63 9</span>
+            <input type="tel" id="phone" placeholder="XX XXX XXXX" maxlength="11" inputmode="numeric">
+          </div>
+          <div class="err" id="e-phone"></div>
+          <button class="btn-main" id="btn-otp" onclick="doSendOTP()">
+            Send Code &nbsp;<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button class="back-btn" onclick="showEmail()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Back to email sign in
+          </button>
+        </div>
+
+        <!-- Phone: enter OTP -->
+        <div class="step" id="s-otp">
+          <p class="otp-note" id="otp-note">Code sent to your number</p>
+          <div class="field">
+            <input type="text" id="otp" placeholder="6-digit code" maxlength="6" inputmode="numeric"
+              style="text-align:center;letter-spacing:0.3em;font-size:1.1rem;font-weight:800;padding-left:12px">
+          </div>
+          <div class="err" id="e-otp"></div>
+          <button class="btn-main" id="btn-verify" onclick="doVerify()">
+            Verify &nbsp;<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button class="back-btn" onclick="showPhone()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Change number
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey:"AIzaSyClfCW08hKyaA8eqMNOBXC08tiKxPbQ3l0",
+      authDomain:"jcash-wallet.firebaseapp.com",
+      projectId:"jcash-wallet",
+      storageBucket:"jcash-wallet.firebasestorage.app",
+      messagingSenderId:"176572167180",
+      appId:"1:176572167180:web:d51723c72a15c7c33a6a29",
+      measurementId:"G-7JDH4JZV8W"
+    });
+    const auth = firebase.auth();
+    // If already authenticated (remembered session), go straight to dashboard; otherwise show the form
+    auth.onAuthStateChanged(function(user) {
+      if (user) {
+        location.replace('dashboard.html');
+      } else {
+        document.body.style.visibility = 'visible';
+      }
+    });
+
+    let confResult = null, recap = null;
+    const ARR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+    const SPN = `<div class="spin"></div>`;
+
+    function step(id) {
+      ['s-email','s-phone','s-otp'].forEach(s => document.getElementById(s).classList.toggle('on', s===id));
+    }
+    function showEmail() {
+      step('s-email');
+      document.getElementById('card-title').textContent = 'Welcome Back';
+      document.getElementById('card-sub').textContent = 'Sign in to your JCASH account';
+      if (recap) { try{recap.clear();}catch(e){} recap=null; }
+    }
+    function showPhone() {
+      step('s-phone');
+      document.getElementById('card-title').textContent = 'Sign in with Phone';
+      document.getElementById('card-sub').textContent = 'Enter your phone number to receive a code';
+    }
+
+    function err(id, msg) { const e=document.getElementById(id); e.textContent=msg; e.classList.add('on'); }
+    function clearErr(id) { document.getElementById(id).classList.remove('on'); }
+    function setBtn(id, html, off) { const b=document.getElementById(id); b.disabled=!!off; if(html!==undefined) b.innerHTML=html; }
+
+    function togglePwd() {
+      const i=document.getElementById('password'); const show=i.type==='password'; i.type=show?'text':'password';
+      document.getElementById('eye-ic').outerHTML=show
+        ?`<svg id="eye-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+        :`<svg id="eye-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    }
+
+    function getPersistence() {
+      return document.getElementById('remember').checked
+        ? firebase.auth.Auth.Persistence.LOCAL
+        : firebase.auth.Auth.Persistence.SESSION;
+    }
+
+    async function doSignIn() {
+      clearErr('e-email');
+      const email=document.getElementById('email').value.trim();
+      const pwd=document.getElementById('password').value;
+      if (!email||!pwd){err('e-email','Please enter your email and password.');return;}
+      setBtn('btn-si',SPN,true);
+      try {
+        await auth.setPersistence(getPersistence());
+        await auth.signInWithEmailAndPassword(email,pwd);
+        location.replace('dashboard.html');
+      } catch(e) {
+        setBtn('btn-si','Sign In &nbsp;'+ARR,false);
+        err('e-email',e.message||'Sign in failed');
+      }
+    }
+
+    async function doOAuth(provider) {
+      clearErr('e-email');
+      const p=provider==='google'?new firebase.auth.GoogleAuthProvider():new firebase.auth.GithubAuthProvider();
+      try {
+        await auth.setPersistence(getPersistence());
+        await auth.signInWithPopup(p);
+        location.replace('dashboard.html');
+      } catch(e){err('e-email',e.message||'Sign in failed');}
+    }
+
+    function formatPHPhone(raw) {
+      let p = raw.replace(/[\s\-()]/g, '');
+      if (p.startsWith('09') && p.length === 11) return '+63' + p.slice(1);
+      if (/^9\d{9}$/.test(p)) return '+63' + p;
+      if (p.startsWith('+63')) return p;
+      if (p.startsWith('63') && p.length === 12) return '+' + p;
+      return p;
+    }
+
+    async function doSendOTP() {
+      clearErr('e-phone');
+      const digits = document.getElementById('phone').value.replace(/\D/g,'');
+      if (digits.length < 9) { err('e-phone', 'Enter 9 digits after +63 9'); return; }
+      const phone = '+639' + digits.slice(0, 9);
+      setBtn('btn-otp', SPN, true);
+      try {
+        await auth.setPersistence(getPersistence());
+        if (!recap) recap = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+        confResult = await auth.signInWithPhoneNumber(phone, recap);
+        document.getElementById('otp-note').textContent = 'Code sent to ' + phone;
+        step('s-otp');
+        document.getElementById('card-title').textContent = 'Enter OTP';
+        document.getElementById('card-sub').textContent = '';
+      } catch(e) {
+        console.error('Phone auth error:', e.code, e.message);
+        const code = e.code || '';
+        let msg = e.message || 'Failed to send code.';
+        if (code === 'auth/operation-not-allowed') msg = 'Phone sign-in is not enabled. Enable it in Firebase Console → Authentication → Sign-in methods.';
+        else if (code === 'auth/invalid-phone-number') msg = 'Invalid phone number format. Try +639XXXXXXXXX.';
+        else if (code === 'auth/too-many-requests') msg = 'Too many attempts. Please wait a few minutes and try again.';
+        else if (code === 'auth/captcha-check-failed') msg = 'reCAPTCHA check failed. Try refreshing the page.';
+        else if (code === 'auth/quota-exceeded') msg = 'SMS quota exceeded for this project. Try again later.';
+        err('e-phone', msg);
+        if (recap) { try { recap.clear(); } catch(ex) {} recap = null; }
+      } finally { setBtn('btn-otp', 'Send Code &nbsp;' + ARR, false); }
+    }
+
+    async function doVerify() {
+      clearErr('e-otp');
+      const code=document.getElementById('otp').value.trim();
+      if(code.length<6){err('e-otp','Enter the 6-digit code');return;}
+      setBtn('btn-verify',SPN,true);
+      try { await confResult.confirm(code); location.href='dashboard.html'; }
+      catch(e){setBtn('btn-verify','Verify &nbsp;'+ARR,false);err('e-otp',e.message||'Invalid code');}
+    }
+
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Enter')return;
+      if(document.getElementById('s-otp').classList.contains('on'))doVerify();
+      else if(document.getElementById('s-phone').classList.contains('on'))doSendOTP();
+      else doSignIn();
+    });
+
+    const tilt=document.getElementById('tilt');
+    tilt.addEventListener('mousemove',e=>{
+      const r=tilt.getBoundingClientRect();
+      tilt.style.transform=`rotateX(${-((e.clientY-r.top-r.height/2)/300)*8}deg) rotateY(${((e.clientX-r.left-r.width/2)/300)*8}deg)`;
+    });
+    tilt.addEventListener('mouseleave',()=>{tilt.style.transform='';});
+  </script>
+
+  <script>
+    (function(){
+      var c=document.getElementById('dot-grid-bg'),ctx=c.getContext('2d');
+      var R=2.1,GAP=22,PROX=110,FR=0.87,SK=0.055,SD=0.72,dots=[],ptr={x:-9999,y:-9999};
+      function build(){var dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);var cell=R*2+GAP,cols=Math.floor((W+GAP)/cell),rows=Math.floor((H+GAP)/cell),sx=(W-(cols*cell-GAP))/2+R,sy=(H-(rows*cell-GAP))/2+R;dots=[];for(var r=0;r<rows;r++)for(var cc=0;cc<cols;cc++)dots.push({cx:sx+cc*cell,cy:sy+r*cell,ox:0,oy:0,vx:0,vy:0,ph:0});}
+      function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);var px=ptr.x,py=ptr.y,psq=PROX*PROX;for(var i=0;i<dots.length;i++){var d=dots[i];if(d.ph===1){d.vx*=FR;d.vy*=FR;d.ox+=d.vx;d.oy+=d.vy;if(Math.abs(d.vx)<0.25&&Math.abs(d.vy)<0.25)d.ph=2;}else if(d.ph===2){d.vx=(d.vx-SK*d.ox)*SD;d.vy=(d.vy-SK*d.oy)*SD;d.ox+=d.vx;d.oy+=d.vy;if(Math.abs(d.ox)<0.1&&Math.abs(d.oy)<0.1){d.ox=d.oy=0;d.ph=0;}}var rx=d.cx+d.ox,ry=d.cy+d.oy,dx=px-rx,dy=py-ry,dsq=dx*dx+dy*dy,t=dsq<psq?1-dsq/psq:0;ctx.beginPath();ctx.arc(rx,ry,R,0,Math.PI*2);ctx.fillStyle=t>0?'rgba(255,122,0,'+(0.12+t*0.88)+')':'rgba(255,255,255,0.12)';ctx.fill();}requestAnimationFrame(draw);}
+      addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;});addEventListener('resize',build);build();draw();
+    })();
+  </script>
+</body>
+</html>

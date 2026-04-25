@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+functions/node_modules/
+
+# Firebase
+.firebase/
+.firebaserc.local
+
+# Environment & secrets
+.env
+.env.local
+*.env
+
+# Claude Code
+.claude/
+
+# Build artifacts & misc
+*.zip
+*.exe
+GitHubDesktopSetup-x64.exe
+dashboard_downloaded.html
+old.index/
+
+# OS
+.DS_Store
+Thumbs.db

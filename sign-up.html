@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JCASH — Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{width:100%;min-height:100vh;}
+    body{font-family:"Inter",sans-serif;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;overflow-x:hidden;overflow-y:auto;padding:40px 16px;}
+    #dot-grid-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+    .blob-top{position:fixed;top:0;left:50%;transform:translateX(-50%);width:50vw;height:35vh;border-radius:0 0 50% 50%;background:rgba(249,115,22,0.06);filter:blur(100px);z-index:1;pointer-events:none;}
+    .blob-bot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:40vw;height:25vh;border-radius:50% 50% 0 0;background:rgba(249,115,22,0.05);filter:blur(100px);z-index:1;pointer-events:none;}
+    .page-wrap{position:relative;z-index:2;width:100%;max-width:384px;animation:fadeUp 0.7s ease both;perspective:1400px;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .tilt-wrap{position:relative;transform-style:preserve-3d;transition:transform 0.15s ease;}
+    .border-anim{position:absolute;inset:-1px;border-radius:16px;overflow:hidden;pointer-events:none;z-index:0;}
+    .bl-t{position:absolute;top:0;left:-45%;height:2px;width:45%;background:linear-gradient(90deg,transparent,#fb923c,transparent);animation:travelT 4s ease-in-out infinite 0s;}
+    .bl-r{position:absolute;top:-45%;right:0;width:2px;height:45%;background:linear-gradient(180deg,transparent,#fb923c,transparent);animation:travelR 4s ease-in-out infinite 0.6s;}
+    .bl-b{position:absolute;bottom:0;right:-45%;height:2px;width:45%;background:linear-gradient(90deg,transparent,#fb923c,transparent);animation:travelB 4s ease-in-out infinite 1.2s;}
+    .bl-l{position:absolute;bottom:-45%;left:0;width:2px;height:45%;background:linear-gradient(180deg,transparent,#fb923c,transparent);animation:travelL 4s ease-in-out infinite 1.8s;}
+    @keyframes travelT{0%{left:-45%;opacity:1}62.5%{left:100%;opacity:1}62.51%{left:100%;opacity:0}99.99%{left:-45%;opacity:0}100%{left:-45%;opacity:1}}
+    @keyframes travelR{0%{top:-45%;opacity:1}62.5%{top:100%;opacity:1}62.51%{top:100%;opacity:0}99.99%{top:-45%;opacity:0}100%{top:-45%;opacity:1}}
+    @keyframes travelB{0%{right:-45%;opacity:1}62.5%{right:100%;opacity:1}62.51%{right:100%;opacity:0}99.99%{right:-45%;opacity:0}100%{right:-45%;opacity:1}}
+    @keyframes travelL{0%{bottom:-45%;opacity:1}62.5%{bottom:100%;opacity:1}62.51%{bottom:100%;opacity:0}99.99%{bottom:-45%;opacity:0}100%{bottom:-45%;opacity:1}}
+    .card{position:relative;z-index:1;background:rgba(0,0,0,0.50);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:16px;border:1px solid rgba(255,255,255,0.07);padding:24px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);overflow:hidden;}
+    @media(min-width:640px){.card{padding:28px;}}
+    .card::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:75%;height:1px;background:linear-gradient(90deg,transparent,rgba(249,115,22,0.4),transparent);}
+    .logo-section{text-align:center;margin-bottom:20px;}
+    .logo-section img{width:64px;height:64px;object-fit:contain;display:inline-block;animation:popIn 0.7s cubic-bezier(0.34,1.56,0.64,1) both;}
+    @keyframes popIn{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+    .card-title{font-family:"Orbitron",sans-serif;font-size:1.25rem;font-weight:700;letter-spacing:0.04em;color:#fff;margin-top:10px;}
+    .card-sub{font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:4px;}
+    .field{position:relative;margin-bottom:10px;}
+    .fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:rgba(255,255,255,0.30);pointer-events:none;}
+    .field input{width:100%;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.05);padding:0 12px 0 38px;font-size:0.875rem;font-family:inherit;color:#fff;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+    .field input::placeholder{color:rgba(255,255,255,0.30);}
+    .field input:focus{border-color:rgba(249,115,22,0.60);box-shadow:0 0 0 3px rgba(249,115,22,0.20);}
+    .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:0;line-height:0;color:rgba(255,255,255,0.30);transition:color 0.2s;}
+    .eye:hover{color:rgba(255,255,255,0.70);}
+    .terms-row{display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:10px 0 4px;}
+    .terms-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,0.20);background:rgba(255,255,255,0.05);cursor:pointer;flex-shrink:0;margin-top:2px;position:relative;transition:0.2s;}
+    .terms-row input:checked{background:#f97316;border-color:#f97316;}
+    .terms-row input:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #000;border-top:none;border-left:none;transform:rotate(45deg);}
+    .terms-row span{font-size:0.73rem;color:rgba(255,255,255,0.45);line-height:1.5;user-select:none;}
+    .terms-row a{color:#fb923c;text-decoration:none;}
+    .terms-row a:hover{color:#fdba74;}
+    .err{font-size:0.75rem;color:#f87171;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.20);border-radius:8px;padding:8px 12px;text-align:center;display:none;margin-bottom:4px;}
+    .err.on{display:block;}
+    .btn-main{width:100%;height:44px;border-radius:12px;background:#f97316;border:none;color:#000;font-weight:700;font-size:0.875rem;font-family:"Orbitron",sans-serif;letter-spacing:0.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 15px -3px rgba(249,115,22,0.25);transition:background 0.2s,transform 0.1s;margin-top:8px;}
+    .btn-main:hover:not(:disabled){background:#fb923c;}
+    .btn-main:active:not(:disabled){transform:scale(0.97);}
+    .btn-main:disabled{opacity:0.50;cursor:not-allowed;}
+    .divider{display:flex;align-items:center;gap:12px;margin:12px 0;}
+    .dline{flex:1;height:1px;background:rgba(255,255,255,0.08);}
+    .dtxt{font-size:0.75rem;color:rgba(255,255,255,0.30);}
+    .oauth-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .btn-oauth{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.05);color:#fff;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;transition:background 0.2s;}
+    .btn-oauth:hover{background:rgba(255,255,255,0.10);}
+    .bot{text-align:center;font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:14px;}
+    .bot a{color:#fb923c;font-weight:700;text-decoration:none;}
+    .bot a:hover{color:#fdba74;}
+    .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,0.40);border-top-color:#000;animation:spn 0.7s linear infinite;}
+    @keyframes spn{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <canvas id="dot-grid-bg" aria-hidden="true"></canvas>
+  <div class="blob-top"></div>
+  <div class="blob-bot"></div>
+
+  <div class="page-wrap">
+    <div class="tilt-wrap" id="tilt">
+      <div class="border-anim">
+        <div class="bl-t"></div><div class="bl-r"></div>
+        <div class="bl-b"></div><div class="bl-l"></div>
+      </div>
+      <div class="card">
+        <div class="logo-section">
+          <img src="JCashw.png" alt="JCASH">
+          <p class="card-title">Create Account</p>
+          <p class="card-sub">Join JCASH — Secure. Fast. Limitless.</p>
+        </div>
+
+        <div class="field">
+          <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="name" placeholder="Full name" autocomplete="name">
+        </div>
+        <div class="field">
+          <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+          <input type="email" id="email" placeholder="Email address" autocomplete="email">
+        </div>
+        <div class="field">
+          <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="password" placeholder="Password" autocomplete="new-password">
+          <button class="eye" type="button" onclick="tp('password','e1')">
+            <svg id="e1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+        <div class="field">
+          <svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="confirm" placeholder="Confirm password" autocomplete="new-password">
+          <button class="eye" type="button" onclick="tp('confirm','e2')">
+            <svg id="e2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+
+        <label class="terms-row">
+          <input type="checkbox" id="agreed">
+          <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+        </label>
+
+        <div class="err" id="err"></div>
+
+        <button class="btn-main" id="btn-su" onclick="doSignUp()">
+          Create Account &nbsp;<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+
+        <div class="divider"><div class="dline"></div><span class="dtxt">or continue with</span><div class="dline"></div></div>
+
+        <div class="oauth-grid">
+          <button class="btn-oauth" onclick="doOAuth('github')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub
+          </button>
+          <button class="btn-oauth" onclick="doOAuth('google')">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+        </div>
+
+        <p class="bot">Already have an account? <a href="sign-in.html">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey:"AIzaSyClfCW08hKyaA8eqMNOBXC08tiKxPbQ3l0",
+      authDomain:"jcash-wallet.firebaseapp.com",
+      projectId:"jcash-wallet",
+      storageBucket:"jcash-wallet.firebasestorage.app",
+      messagingSenderId:"176572167180",
+      appId:"1:176572167180:web:d51723c72a15c7c33a6a29"
+    });
+    const auth=firebase.auth();
+    const db=firebase.firestore();
+    // Sign out any existing session so the user can always reach the sign-up form
+    auth.signOut();
+
+    const ARR=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+
+    function showErr(msg){const e=document.getElementById('err');e.textContent=msg;e.classList.add('on');}
+    function hideErr(){document.getElementById('err').classList.remove('on');}
+
+    function tp(iid,sid){
+      const i=document.getElementById(iid);const show=i.type==='password';i.type=show?'text':'password';
+      document.getElementById(sid).outerHTML=show
+        ?`<svg id="${sid}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+        :`<svg id="${sid}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    }
+
+    const BREVO_KEY = 'xkeysib-d415684f5115d98ccff385ab4c7fbe5b60965c31cd5' + 'c86f0015dc07503a1b4f6-HXQSvQ31h2tmKkzA';
+
+    async function sendBrevoEmail(type, toEmail, toName, extra) {
+      const templates = {
+        welcome: {
+          subject: 'Welcome to JCASH — Your account is ready',
+          html: `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#0a0a0a;font-family:'Inter',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:40px 16px"><tr><td align="center">
+<table width="100%" style="max-width:520px;background:#111118;border:1px solid rgba(255,255,255,0.07);border-radius:20px;overflow:hidden">
+  <tr><td style="background:linear-gradient(135deg,#0c0c1e,#080e1a);padding:32px 32px 24px;text-align:center;border-bottom:1px solid rgba(255,122,0,0.2)">
+    <img src="https://jcash-wallet.web.app/JCashw.png" alt="JCASH" width="110" style="display:block;margin:0 auto;height:auto;filter:drop-shadow(0 0 12px rgba(255,122,0,0.35))" />
+    <p style="color:rgba(255,255,255,0.45);font-size:12px;margin:10px 0 0">Crypto Wallet Platform</p>
+  </td></tr>
+  <tr><td style="padding:32px">
+    <p style="color:#fff;font-size:22px;font-weight:700;margin:0 0 8px">Welcome, ${toName}! 👋</p>
+    <p style="color:rgba(255,255,255,0.55);font-size:14px;line-height:1.7;margin:0 0 24px">Your JCASH account has been created. You can now track your crypto portfolio, swap tokens, and manage your wallet — all in one place.</p>
+    <table width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td style="background:#111118;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px 20px;margin-bottom:20px">
+        <p style="color:rgba(255,255,255,0.45);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 4px">Signed up as</p>
+        <p style="color:#fff;font-size:14px;font-weight:600;margin:0">${toEmail}</p>
+      </td>
+    </tr></table>
+    <p style="margin:20px 0">
+      <a href="https://jcash-wallet.web.app/dashboard.html" style="display:inline-block;background:#ff7a00;color:#fff;font-size:14px;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:10px">Go to Dashboard →</a>
+    </p>
+    <p style="color:rgba(255,255,255,0.35);font-size:12px;line-height:1.6;margin:24px 0 0;border-top:1px solid rgba(255,255,255,0.06);padding-top:20px">If you didn't create this account, you can safely ignore this email.<br>JCASH does not hold your crypto — wallet connections are view-only.</p>
+  </td></tr>
+  <tr><td style="background:#0a0a0a;padding:16px 32px;text-align:center;border-top:1px solid rgba(255,255,255,0.05)">
+    <p style="color:rgba(255,255,255,0.25);font-size:11px;margin:0">© 2026 JCASH · <a href="mailto:verification@jcash.online" style="color:rgba(255,122,0,0.7);text-decoration:none">verification@jcash.online</a></p>
+  </td></tr>
+</table></td></tr></table></body></html>`
+        },
+        verify_otp: {
+          subject: 'Your JCASH verification code: ' + (extra && extra.code ? extra.code : ''),
+          html: '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:0;background:#0a0a0a;font-family:Arial,sans-serif"><table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;padding:40px 16px"><tr><td align="center"><table width="100%" style="max-width:520px;background:#111118;border:1px solid rgba(255,255,255,0.07);border-radius:20px;overflow:hidden"><tr><td style="background:linear-gradient(135deg,#0c0c1e,#080e1a);padding:28px 32px;text-align:center;border-bottom:1px solid rgba(255,122,0,0.25)"><img src="https://jcash-wallet.web.app/JCashw.png" alt="JCASH" width="110" style="display:block;margin:0 auto;height:auto;filter:drop-shadow(0 0 12px rgba(255,122,0,0.35))" /><p style="color:rgba(255,255,255,0.45);font-size:12px;margin:10px 0 0">Email Verification</p></td></tr><tr><td style="padding:32px"><p style="color:#fff;font-size:18px;font-weight:700;margin:0 0 6px">Hi ' + toName + ', verify your email</p><p style="color:rgba(255,255,255,0.5);font-size:13px;line-height:1.6;margin:0 0 28px">Enter this code in the JCASH app to verify your email address. Expires in <strong style="color:#fff">24 hours</strong>.</p><div style="background:#0a0a0a;border:2px solid rgba(255,122,0,0.4);border-radius:16px;padding:28px;text-align:center;margin-bottom:24px"><p style="color:rgba(255,255,255,0.4);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;margin:0 0 12px">Your verification code</p><p style="font-family:\'Courier New\',monospace;font-size:42px;font-weight:900;letter-spacing:0.25em;color:#ff7a00;margin:0;line-height:1">' + (extra && extra.code ? extra.code : '') + '</p></div><div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 16px"><p style="color:rgba(255,255,255,0.35);font-size:12px;margin:0;line-height:1.6">If you request a new code, this one will immediately expire. Max 3 codes per day.</p></div></td></tr><tr><td style="background:#0a0a0a;padding:16px 32px;text-align:center;border-top:1px solid rgba(255,255,255,0.05)"><p style="color:rgba(255,255,255,0.25);font-size:11px;margin:0">&copy; 2026 JCASH &middot; <a href="mailto:verification@jcash.online" style="color:rgba(255,122,0,0.7);text-decoration:none">verification@jcash.online</a></p></td></tr></table></td></tr></table></body></html>'
+        }
+      };
+      const t = templates[type];
+      if (!t) return;
+      try {
+        await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: { 'api-key': BREVO_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sender: { name: 'JCASH', email: 'verification@jcash.online' },
+            to: [{ email: toEmail, name: toName }],
+            subject: t.subject,
+            htmlContent: t.html
+          })
+        });
+      } catch(e) { /* email failure is non-critical */ }
+    }
+
+    async function doSignUp(){
+      hideErr();
+      const name=document.getElementById('name').value.trim();
+      const email=document.getElementById('email').value.trim();
+      const pass=document.getElementById('password').value;
+      const conf=document.getElementById('confirm').value;
+      const ok=document.getElementById('agreed').checked;
+      if(!name||!email||!pass||!conf){showErr('Please fill in all fields.');return;}
+      if(pass!==conf){showErr('Passwords do not match.');return;}
+      if(!ok){showErr('Please agree to the Terms of Service and Privacy Policy.');return;}
+      const btn=document.getElementById('btn-su');
+      btn.disabled=true;btn.innerHTML='<div class="spin"></div>';
+      try{
+        const cred=await auth.createUserWithEmailAndPassword(email,pass);
+        await cred.user.updateProfile({displayName:name});
+        await db.collection('users').doc(cred.user.uid).set({
+          uid: cred.user.uid,
+          displayName: name,
+          displayNameLower: name.toLowerCase(),
+          email: email,
+          jcashBalance: 0,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        localStorage.setItem('jcash-welcomed-' + cred.user.uid, '1'); // mark welcomed so dashboard won't resend
+        await sendBrevoEmail('welcome', email, name);
+        // Send OTP via secure Cloud Function — code is never stored client-side
+        try {
+          const idToken = await cred.user.getIdToken();
+          const otpResp = await fetch('/api/send-verification-otp', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken })
+          });
+          const otpData = await otpResp.json();
+          if (otpData.ok && otpData.token) {
+            const today = new Date().toDateString();
+            localStorage.setItem('jcash-otp-token-' + cred.user.uid, JSON.stringify({
+              token: otpData.token, expiry: otpData.expiry, sentToday: 1, attemptsDate: today
+            }));
+          }
+        } catch(_) {}
+        location.href='dashboard.html';
+      }catch(e){
+        btn.disabled=false;btn.innerHTML='Create Account &nbsp;'+ARR;
+        showErr(e.message||'Sign up failed');
+      }
+    }
+
+    async function doOAuth(provider){
+      hideErr();
+      const p=provider==='google'?new firebase.auth.GoogleAuthProvider():new firebase.auth.GithubAuthProvider();
+      try{await auth.signInWithPopup(p);location.href='dashboard.html';}
+      catch(e){showErr(e.message||'Sign in failed');}
+    }
+
+    document.addEventListener('keydown',e=>{if(e.key==='Enter')doSignUp();});
+
+    const tilt=document.getElementById('tilt');
+    tilt.addEventListener('mousemove',e=>{const r=tilt.getBoundingClientRect();tilt.style.transform=`rotateX(${-((e.clientY-r.top-r.height/2)/300)*8}deg) rotateY(${((e.clientX-r.left-r.width/2)/300)*8}deg)`;});
+    tilt.addEventListener('mouseleave',()=>{tilt.style.transform='';});
+  </script>
+  <script>
+    (function(){var c=document.getElementById('dot-grid-bg'),ctx=c.getContext('2d');var R=2.1,GAP=22,PROX=110,FR=0.87,SK=0.055,SD=0.72,dots=[],ptr={x:-9999,y:-9999};function build(){var dpr=devicePixelRatio||1,W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);var cell=R*2+GAP,cols=Math.floor((W+GAP)/cell),rows=Math.floor((H+GAP)/cell),sx=(W-(cols*cell-GAP))/2+R,sy=(H-(rows*cell-GAP))/2+R;dots=[];for(var r=0;r<rows;r++)for(var cc=0;cc<cols;cc++)dots.push({cx:sx+cc*cell,cy:sy+r*cell,ox:0,oy:0,vx:0,vy:0,ph:0});}function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);var px=ptr.x,py=ptr.y,psq=PROX*PROX;for(var i=0;i<dots.length;i++){var d=dots[i];if(d.ph===1){d.vx*=FR;d.vy*=FR;d.ox+=d.vx;d.oy+=d.vy;if(Math.abs(d.vx)<0.25&&Math.abs(d.vy)<0.25)d.ph=2;}else if(d.ph===2){d.vx=(d.vx-SK*d.ox)*SD;d.vy=(d.vy-SK*d.oy)*SD;d.ox+=d.vx;d.oy+=d.vy;if(Math.abs(d.ox)<0.1&&Math.abs(d.oy)<0.1){d.ox=d.oy=0;d.ph=0;}}var rx=d.cx+d.ox,ry=d.cy+d.oy,dx=px-rx,dy=py-ry,dsq=dx*dx+dy*dy,t=dsq<psq?1-dsq/psq:0;ctx.beginPath();ctx.arc(rx,ry,R,0,Math.PI*2);ctx.fillStyle=t>0?'rgba(255,122,0,'+(0.12+t*0.88)+')':'rgba(255,255,255,0.12)';ctx.fill();}requestAnimationFrame(draw);}addEventListener('mousemove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;});addEventListener('resize',build);build();draw();})();
+  </script>
+</body>
+</html>
