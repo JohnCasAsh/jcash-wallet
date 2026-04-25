@@ -76,79 +76,106 @@
     .layout { display: flex; min-height: 100vh; position: relative; z-index: 1; }
 
     /* ── SIDEBAR (desktop) ── */
+    /* ── SIDEBAR (desktop) — hover-expand ── */
     .sidebar {
-      width: var(--sidebar-w); flex-shrink: 0;
+      width: 64px; flex-shrink: 0;
       background: var(--surface-0);
       border-right: 1px solid var(--border);
       display: flex; flex-direction: column;
       position: fixed; top: 0; left: 0; height: 100vh;
-      z-index: 200; padding: 24px 0;
-      transition: width 0.2s ease;
+      z-index: 200; padding: 0;
+      transition: width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
       overflow: hidden;
     }
+    .sidebar.expanded,
+    body.sidebar-pinned .sidebar {
+      width: 240px;
+      box-shadow: 6px 0 28px rgba(0,0,0,0.32);
+    }
+    /* Logo area */
     .sidebar-logo {
       display: flex; align-items: center; gap: 10px;
-      padding: 0 16px 24px; border-bottom: 1px solid var(--border);
+      padding: 0 13px;
+      height: 60px; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
       overflow: hidden; min-width: 0;
     }
-    .sidebar-logo img { height: 52px; flex-shrink: 0; transition: opacity 0.15s; }
-    .sidebar-logo-txt { font-family: "Orbitron", sans-serif; font-size: 1.15rem; font-weight: 900; color: var(--text-strong); white-space: nowrap; flex: 1; min-width: 0; overflow: hidden; transition: opacity 0.15s; }
-    .sidebar-trigger {
-      margin-left: auto; flex-shrink: 0;
+    .sidebar-logo img { height: 34px; flex-shrink: 0; }
+    .sidebar-logo-txt {
+      font-family: "Orbitron", sans-serif; font-size: 1.05rem; font-weight: 900;
+      color: var(--text-strong); white-space: nowrap; flex: 1; min-width: 0;
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 0.18s ease 0.06s, transform 0.18s ease 0.06s;
+      pointer-events: none;
+    }
+    .sidebar.expanded .sidebar-logo-txt,
+    body.sidebar-pinned .sidebar-logo-txt { opacity: 1; transform: translateX(0); }
+    /* Pin button — appears when expanded */
+    .sidebar-pin-btn {
+      margin-left: auto; flex-shrink: 0; width: 26px; height: 26px;
       background: none; border: none; cursor: pointer;
-      color: var(--muted2); padding: 5px; border-radius: 7px;
+      color: var(--muted); padding: 4px; border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s, color 0.15s;
+      opacity: 0; transition: background 0.14s, color 0.14s, opacity 0.18s;
     }
-    .sidebar-trigger:hover { background: var(--surface-hover); color: var(--text-strong); }
-    .sidebar-trigger i { width: 18px; height: 18px; pointer-events: none; }
-    .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .sidebar.expanded .sidebar-pin-btn,
+    body.sidebar-pinned .sidebar-pin-btn { opacity: 1; }
+    .sidebar-pin-btn:hover { background: var(--surface-hover); color: var(--text-strong); }
+    .sidebar-pin-btn i { width: 14px; height: 14px; pointer-events: none; }
+    body.sidebar-pinned .sidebar-pin-btn { color: var(--text-strong); }
+    /* Nav */
+    .sidebar-nav { flex: 1; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
     .snav-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 11px 14px; border-radius: 10px;
-      color: var(--muted2); font-size: 0.875rem; font-weight: 600;
-      cursor: pointer; transition: background 0.15s, color 0.15s, padding 0.2s, gap 0.2s;
-      white-space: nowrap; position: relative; min-width: 0;
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 10px; border-radius: 9px;
+      color: var(--muted); font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; transition: background 0.14s, color 0.14s;
+      white-space: nowrap; position: relative; overflow: hidden;
     }
-    .snav-item i { width: 20px; height: 20px; flex-shrink: 0; }
-    .snav-label { overflow: hidden; transition: opacity 0.15s; }
+    .snav-item i { width: 20px; height: 20px; flex-shrink: 0; transition: transform 0.14s; }
+    .snav-item:hover i { transform: scale(1.1); }
+    .snav-label {
+      opacity: 0; transform: translateX(-5px); flex: 1;
+      transition: opacity 0.18s ease 0.06s, transform 0.18s ease 0.06s;
+      overflow: hidden;
+    }
+    .sidebar.expanded .snav-label,
+    body.sidebar-pinned .snav-label { opacity: 1; transform: translateX(0); }
     .snav-item:hover { background: var(--surface-hover); color: var(--text-strong); }
-    .snav-item.active { background: var(--surface-hover-2); color: var(--text-strong); font-weight: 700; }
-    .sidebar-bottom { padding: 16px 12px; border-top: 1px solid var(--border); overflow: hidden; transition: padding 0.2s; }
-    .sidebar-actions { display: flex; justify-content: flex-end; padding: 2px 0 10px; transition: justify-content 0.2s; }
-    .sidebar-user {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 10px; cursor: pointer;
-      transition: background 0.15s, padding 0.2s;
+    .snav-item.active { background: var(--surface-hover-2); color: var(--text-strong); font-weight: 600; }
+    .snav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 52%; background: rgba(255,255,255,0.5); border-radius: 0 2px 2px 0;
     }
-    .sidebar-user:hover { background: var(--surface-hover); }
-
-    /* ── Sidebar collapsed state ── */
-    body.sidebar-collapsed .sidebar { width: 64px; }
-    body.sidebar-collapsed .main-content { margin-left: 64px; }
-    body.sidebar-collapsed .sidebar-logo img { display: none; }
-    body.sidebar-collapsed .sidebar-logo-txt { display: none; }
-    body.sidebar-collapsed .sidebar-logo { justify-content: center; padding: 0 0 24px; }
-    body.sidebar-collapsed .sidebar-trigger { margin-left: 0; }
-    body.sidebar-collapsed .sidebar-nav { padding: 16px 8px; }
-    body.sidebar-collapsed .snav-item { justify-content: center; padding: 11px; gap: 0; }
-    body.sidebar-collapsed .snav-label { display: none; }
-    body.sidebar-collapsed .sidebar-bottom { padding: 16px 8px; }
-    body.sidebar-collapsed .sidebar-actions { justify-content: center; }
-    body.sidebar-collapsed .sidebar-user { justify-content: center; padding: 10px 0; }
-    body.sidebar-collapsed .sidebar-user-info { display: none; }
-
-    /* Tooltip on hover when collapsed */
-    body.sidebar-collapsed .snav-item::after {
+    /* Tooltip — only when NOT expanded */
+    .snav-item::after {
       content: attr(data-label);
       position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
       background: var(--surface-0); color: var(--text-strong);
-      padding: 5px 11px; border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 8px; font-size: 0.77rem; font-weight: 600;
       white-space: nowrap; opacity: 0; pointer-events: none;
-      border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.28);
       transition: opacity 0.12s; z-index: 999;
     }
-    body.sidebar-collapsed .snav-item:hover::after { opacity: 1; }
+    .snav-item:hover::after { opacity: 1; }
+    .sidebar.expanded .snav-item::after,
+    body.sidebar-pinned .snav-item::after { display: none; }
+    /* Bottom */
+    .sidebar-bottom { padding: 10px 8px; border-top: 1px solid var(--border); overflow: hidden; }
+    .sidebar-actions { display: flex; justify-content: center; padding: 0 0 6px; }
+    .sidebar-user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 8px; border-radius: 9px; cursor: pointer;
+      transition: background 0.14s; overflow: hidden; min-width: 0;
+    }
+    .sidebar-user:hover { background: var(--surface-hover); }
+    .sidebar-user-info {
+      flex: 1; min-width: 0;
+      opacity: 0; transform: translateX(-5px);
+      transition: opacity 0.18s ease 0.06s, transform 0.18s ease 0.06s;
+    }
+    .sidebar.expanded .sidebar-user-info,
+    body.sidebar-pinned .sidebar-user-info { opacity: 1; transform: translateX(0); }
     .ava {
       width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), #ffb347);
@@ -208,16 +235,16 @@
     .settings-profile-name { font-weight:800; font-size:1.1rem; margin-bottom:2px; }
     .settings-profile-email { font-size:0.78rem; color:var(--muted2); margin-bottom:8px; }
     .ava-hint { font-size:0.68rem; color:var(--muted2); margin-top:6px; }
-    .sidebar-user-info { flex: 1; min-width: 0; }
     .sidebar-user-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sidebar-user-email { font-size: 0.68rem; color: var(--muted2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ── MAIN CONTENT ── */
     .main-content {
-      flex: 1; margin-left: var(--sidebar-w);
+      flex: 1; margin-left: 64px;
       display: flex; flex-direction: column; min-height: 100vh;
-      transition: margin-left 0.2s ease;
+      transition: margin-left 0.26s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    body.sidebar-pinned .main-content { margin-left: 240px; }
 
     /* ── TOP BAR (mobile) ── */
     .topbar {
@@ -841,7 +868,6 @@
 
     /* Tablet (640px - 1023px) */
     @media (max-width: 1023px) {
-      :root { --sidebar-w: 206px; }
       .page-container { padding: clamp(18px, 2.2vw, 26px); }
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .swap-card { top: 72px; }
@@ -1057,21 +1083,21 @@
 <div class="layout">
 
   <!-- ══════ SIDEBAR (tablets/desktops) ══════ -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="main-sidebar">
     <div class="sidebar-logo">
       <img src="JCashw.png" alt="JCASH">
       <span class="sidebar-logo-txt">JCASH</span>
-      <button class="sidebar-trigger" id="sidebar-trigger" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)">
-        <i data-lucide="panel-left"></i>
+      <button class="sidebar-pin-btn" id="sidebar-pin-btn" aria-label="Pin sidebar (Ctrl+B)" title="Pin sidebar (Ctrl+B)">
+        <i data-lucide="pin"></i>
       </button>
     </div>
     <nav class="sidebar-nav">
-      <div class="snav-item active" data-p="home" data-label="Home"><i data-lucide="home"></i><span class="snav-label">Home</span></div>
-      <div class="snav-item" data-p="crypto" data-label="Crypto"><i data-lucide="line-chart"></i><span class="snav-label">Crypto</span></div>
+      <div class="snav-item active" data-p="home" data-label="Home"><i data-lucide="layout-dashboard"></i><span class="snav-label">Home</span></div>
+      <div class="snav-item" data-p="crypto" data-label="Crypto"><i data-lucide="trending-up"></i><span class="snav-label">Crypto</span></div>
       <div class="snav-item" data-p="wallet" data-label="Wallet"><i data-lucide="wallet"></i><span class="snav-label">Wallet</span></div>
       <div class="snav-item" data-p="shop" data-label="Shop"><i data-lucide="shopping-bag"></i><span class="snav-label">Shop</span></div>
-      <div class="snav-item" data-p="messenger" data-label="Messenger"><i data-lucide="message-circle"></i><span class="snav-label">Messenger</span></div>
-      <div class="snav-item" data-p="settings" data-label="Settings"><i data-lucide="settings"></i><span class="snav-label">Settings</span></div>
+      <div class="snav-item" data-p="messenger" data-label="Messenger"><i data-lucide="message-square"></i><span class="snav-label">Messenger</span></div>
+      <div class="snav-item" data-p="settings" data-label="Settings"><i data-lucide="sliders-horizontal"></i><span class="snav-label">Settings</span></div>
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-actions">
@@ -2260,26 +2286,32 @@
     b.addEventListener('click', () => navTo(b.dataset.p));
   });
 
-  // ── Sidebar collapse toggle ──
+  // ── Sidebar hover-expand + pin ──
   (function() {
-    var SIDEBAR_KEY = 'jcash-sidebar-collapsed';
-    function setCollapsed(on) {
-      document.body.classList.toggle('sidebar-collapsed', on);
-      localStorage.setItem(SIDEBAR_KEY, on ? '1' : '');
-    }
-    // Restore saved state
-    if (localStorage.getItem(SIDEBAR_KEY) === '1') setCollapsed(true);
-    // Toggle button
-    var trigger = document.getElementById('sidebar-trigger');
-    if (trigger) trigger.addEventListener('click', function() {
-      setCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+    var PIN_KEY = 'jcash-sidebar-pinned';
+    var sidebar = document.getElementById('main-sidebar');
+    if (!sidebar) return;
+    var pinned = localStorage.getItem(PIN_KEY) === '1';
+    if (pinned) document.body.classList.add('sidebar-pinned');
+    var leaveTimer;
+    sidebar.addEventListener('mouseenter', function() {
+      clearTimeout(leaveTimer);
+      sidebar.classList.add('expanded');
     });
-    // Keyboard shortcut Ctrl+B / Cmd+B
+    sidebar.addEventListener('mouseleave', function() {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(function() { sidebar.classList.remove('expanded'); }, 80);
+    });
+    function togglePin() {
+      pinned = !pinned;
+      document.body.classList.toggle('sidebar-pinned', pinned);
+      localStorage.setItem(PIN_KEY, pinned ? '1' : '');
+      if (pinned) sidebar.classList.add('expanded');
+    }
+    var pinBtn = document.getElementById('sidebar-pin-btn');
+    if (pinBtn) pinBtn.addEventListener('click', togglePin);
     document.addEventListener('keydown', function(e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
-        e.preventDefault();
-        setCollapsed(!document.body.classList.contains('sidebar-collapsed'));
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); togglePin(); }
     });
   })();
 
